@@ -1,6 +1,6 @@
 package src;
 
-import java.io.IOException;
+import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.concurrent.ExecutorService;
@@ -15,6 +15,10 @@ public class Servidor {
             while(true)
             {
                 Socket s1 = server.accept();
+
+                DataOutputStream out = new DataOutputStream(s1.getOutputStream());
+                out.writeBytes("HOLA\n");
+
 
             }
         }
