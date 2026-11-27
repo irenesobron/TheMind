@@ -10,25 +10,30 @@ import java.util.concurrent.Executors;
 
 public class Servidor {
     public static void main(String [] args){
+        int num_partida = 0;
         ExecutorService pool = Executors.newCachedThreadPool();
         try (ServerSocket server = new ServerSocket(6666))
         {
-
             while(true)
             {
-                Socket s1 = server.accept();
-                Socket s2 = server.accept();
-                Socket s3 = server.accept();
-                Socket s4 = server.accept();
+                num_partida++;
+                Partida p = new Partida(num_partida);
 
-                pool.execute(new AtenderPeticion(s1));
-                pool.execute(new AtenderPeticion(s2));
-                pool.execute(new AtenderPeticion(s3));
-                pool.execute(new AtenderPeticion(s4));
+                Socket s1 = server.accept();
+                pool.execute(new AtenderPeticion(s1, p, "J1"));
+                Socket s2 = server.accept();
+                pool.execute(new AtenderPeticion(s2, p, "J2"));
+                Socket s3 = server.accept();
+                pool.execute(new AtenderPeticion(s3, p, "J3"));
+                Socket s4 = server.accept();
+                pool.execute(new AtenderPeticion(s4, p, "J4"));
             }
         }
         catch(IOException e){
             e.printStackTrace();
+        }
+        finally
+        {
             pool.shutdown();
         }
 

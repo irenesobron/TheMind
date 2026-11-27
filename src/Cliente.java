@@ -14,8 +14,9 @@ public class Cliente {
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
             Writer w = new OutputStreamWriter(out);)
         {
-            String linea   = in .readLine();
-            System.out.println(linea + "\n");
+            //Bienvenida al juego
+            System.out.println(in.readLine());
+            System.out.println(in.readLine());
         }
         catch(IOException e)
         {
