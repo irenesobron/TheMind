@@ -37,12 +37,13 @@ public class Partida {
     }
 
     public void comenzarPartida() throws IOException {
-        this.nivel = 2;
+        this.nivel = 1;
+        this.vidas = 3;
         this.jugarNivel();
     }
 
     public void jugarNivel() throws IOException {
-        this.vidas = 3;
+
         Collections.shuffle(this.baraja);
         int j = 0;
         for (int i = 0; i < 4; i++) {
@@ -71,6 +72,7 @@ public class Partida {
 
     //Es necesario que el jugador contenga esa carta. Esto se comprueba en el cliente y asi nos evitamos llamadas con el servidor
     public synchronized void JugarCarta(Jugador j, int carta) throws IOException {
+        boolean error = false;
         if(! this.terminada)
         {
             int i = 0;
@@ -84,7 +86,52 @@ public class Partida {
             }
             enviar_a_todos("JUGADA " + j.getNombre() + " " + carta);
 
+            for(i = 0; i<4; i++ ){
+                for(int c: this.manos.get(i))
+                {
+                    if(c < carta)
+                    {
+                        error = true;
+                        break;
+                    }
+                }
+            }
+
+            if(error)
+            {
+                enviar_a_todos("ERROR_JUEGO");
+                this.vidas -= 1;
+                if(this.vidas == 0){
+                    this.terminada = true;
+                    enviar_a_todos("GAMEOVER");
+                    enviar_a_todos("FIN");
+                }
+                else{
+                    jugarNivel();
+                }
+            }
+            else if(manosVacias()){
+                this.vidas = 3;
+                this.nivel ++;
+                if (this.nivel == 11) {
+                    this.terminada = true;
+                    enviar_a_todos("OS HABEIS PASADO EL JUEGO");
+                    enviar_a_todos("FIN");
+                }
+                else{
+                    jugarNivel();
+                }
+            }
         }
+    }
+
+    private boolean manosVacias(){
+        for(int i = 0; i < 4; i++){
+            if(! this.manos.get(i).isEmpty()){
+                return false;
+            }
+        }
+        return true;
     }
 
 }

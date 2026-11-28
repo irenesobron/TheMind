@@ -2,6 +2,8 @@ package src;
 
 import java.io.*;
 import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Scanner;
 
 public class Cliente {
@@ -12,6 +14,7 @@ public class Cliente {
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());)
         {
             Scanner sc = new Scanner(System.in);
+            List<String> mano = new ArrayList<>();
 
             //Bienvenida al juego
             System.out.println(in.readLine());
@@ -24,7 +27,7 @@ public class Cliente {
             out.flush();
 
             //Bucle de partida
-                //Leer todo lo que envia el servidor
+                //Leer lo que envia el servidor
             Thread leer = new Thread(){
                 public void run(){
                     try {
@@ -32,6 +35,13 @@ public class Cliente {
                         while (linea != null && !linea.equals("FIN"))
                         {
                             System.out.println(linea);
+                            if(linea.split(" ")[0].equals("MANO")){
+                                linea = linea.replace("[", "");
+                                linea =  linea.replace("]", "");
+                                for(int i = 1; i < linea.split(" ").length; i++){
+                                    mano.add(linea.split(" ")[i]);
+                                }
+                            }
                             linea = in.readLine();
                         }
                     }
@@ -45,8 +55,14 @@ public class Cliente {
 
                 //Escribir lo que hay en el teclado
             while(sc.hasNextLine()){
-                out.writeBytes(sc.nextLine() + "\n");
-                out.flush();
+                String linea = sc.nextLine();
+                if(mano.contains(linea)){
+                    out.writeBytes(linea + "\n");
+                    out.flush();
+                }
+                else{
+                    System.out.println("No tiene esa carta en su mano");
+                }
             }
 
         }
@@ -54,7 +70,5 @@ public class Cliente {
         {
             e.printStackTrace();
         }
-
-
     }
 }
