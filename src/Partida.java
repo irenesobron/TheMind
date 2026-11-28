@@ -27,19 +27,16 @@ public class Partida {
         this.jugadores = new ArrayList<>();
     }
 
-    public void aniadirJugador(Jugador j) throws IOException {
+    public synchronized void aniadirJugador(Jugador j) throws IOException {
         this.jugadores.add(j);
         if(this.jugadores.size()==4){
-            for(Jugador jug: this.jugadores){
-                jug.getOut().writeBytes("COMIENZA LA PARTIDA \n");
-                jug.getOut().flush();
-            }
+            enviar_a_todos("COMIENZA LA PARTIDA");
             this.comenzarPartida();
         }
     }
 
     public void comenzarPartida() throws IOException {
-        this.nivel = 1;
+        this.nivel = 2;
         this.jugarNivel();
     }
 
@@ -54,13 +51,21 @@ public class Partida {
             }
             Collections.sort(this.manos.get(i));
         }
+        enviar_a_todos("NIVEL " + this.nivel + " VIDAS " + this.vidas);
         for(Jugador jug: this.jugadores){
-            jug.getOut().writeBytes("NIVEL " + this.nivel + " VIDAS " + this.vidas+ "\n");
-            jug.getOut().flush();
-            jug.getOut().writeBytes("MANO " + this.manos.get(Integer.valueOf(jug.getId().split("")[1])-1).toString() + "\n");
-            jug.getOut().flush();
+            enviar("MANO " + this.manos.get(Integer.valueOf(jug.getId().split("")[1])-1).toString(), jug);
         }
+    }
 
+    private void enviar(String msg, Jugador j) throws IOException {
+        j.getOut().writeBytes(msg + "\n");
+        j.getOut().flush();
+    }
+
+    private void enviar_a_todos(String msg) throws IOException{
+        for(Jugador j: this.jugadores){
+            enviar(msg, j);
+        }
     }
 
 

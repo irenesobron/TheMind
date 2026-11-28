@@ -1,19 +1,15 @@
 package src;
 
 import java.io.*;
-import java.net.ServerSocket;
 import java.net.Socket;
 import java.util.Scanner;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 public class Cliente {
     public static void main(String [] args){
 
         try(Socket socket = new Socket("localhost", 6666);
             DataInputStream in = new DataInputStream(socket.getInputStream());
-            DataOutputStream out = new DataOutputStream(socket.getOutputStream());
-            Writer w = new OutputStreamWriter(out);)
+            DataOutputStream out = new DataOutputStream(socket.getOutputStream());)
         {
             Scanner sc = new Scanner(System.in);
 
@@ -28,17 +24,29 @@ public class Cliente {
             out.flush();
 
             //Bucle de partida
-            String linea = in.readLine();
-            System.out.println(linea);
-            linea = in.readLine();
-            System.out.println(linea);
-            linea = in.readLine();
-            System.out.println(linea);
-            /*while(linea == null || ! linea.equals("FIN")){
-                if(linea != null){System.out.println(linea);}
-                linea = in.readLine();
-            }*/
+                //Leer todo lo que envia el servidor
+            Thread leer = new Thread(){
+                public void run(){
+                    try {
+                        String linea = in.readLine();
+                        while (linea != null && !linea.equals("FIN"))
+                        {
+                            System.out.println(linea);
+                        }
+                    }
+                    catch(IOException e){
+                        e.printStackTrace();
+                    }
+                }
+            };
+            leer.setDaemon(true); // Para que cuando termine el main termine este
+            leer.start();
 
+                //Escribir lo que hay en el teclado
+            while(sc.hasNextLine()){
+                out.writeBytes(sc.nextLine() + "\n");
+                out.flush();
+            }
         }
         catch(IOException e)
         {

@@ -30,7 +30,7 @@ public class AtenderPeticion implements Runnable {
             this.jugador = new Jugador(this.id_jugador, nombre, out);
 
             this.partida.aniadirJugador(this.jugador);
-            while(true){}
+            while(true){} // Aqui tiene que ir la lectura de las cartas del jugador.
 
         }
         catch(IOException e){
