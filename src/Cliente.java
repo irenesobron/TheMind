@@ -32,6 +32,7 @@ public class Cliente {
                         while (linea != null && !linea.equals("FIN"))
                         {
                             System.out.println(linea);
+                            linea = in.readLine();
                         }
                     }
                     catch(IOException e){
@@ -47,6 +48,7 @@ public class Cliente {
                 out.writeBytes(sc.nextLine() + "\n");
                 out.flush();
             }
+
         }
         catch(IOException e)
         {
