@@ -3,6 +3,7 @@ package src;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Scanner;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -14,9 +15,17 @@ public class Cliente {
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
             Writer w = new OutputStreamWriter(out);)
         {
+            Scanner sc = new Scanner(in);
+
             //Bienvenida al juego
             System.out.println(in.readLine());
             System.out.println(in.readLine());
+
+            //Enviar el nombre del jugador
+            System.out.print("Introduce tu nombre: ");
+            out.writeBytes(sc.nextLine());
+
+            //
         }
         catch(IOException e)
         {

@@ -1,5 +1,6 @@
 package src;
 
+import java.io.DataOutputStream;
 import java.util.*;
 
 public class Partida {
@@ -7,16 +8,18 @@ public class Partida {
     private List<List<Integer>> manos;
     private int nivel;
     private int vidas;
-    private List<Integer> baraja = new List<>() {
-    };
+    private List<Integer> baraja;
+    private List<Jugador> outs;
 
     public Partida(int id){
         this.id=id;
+        this.baraja = new ArrayList<>();
         for(int i = 0; i<=100; i++)
         {
             this.baraja.add(i);
         }
-        Collections.shuffle(this.baraja);
+        manos = new ArrayList<>();
+        this.outs = new ArrayList<>();
     }
 
     public void comenzarPartida(){
@@ -27,7 +30,14 @@ public class Partida {
     }
 
     public void jugarNivel(){
-        Random random = new Random();
+        Collections.shuffle(this.baraja);
+        int j = 0;
+        for(int i = 0; i < 4; i++){
+            for(int x = 0; x < this.nivel; x++) {
+                this.manos.get(i).add(this.baraja.get(j));
+                j++;
+            }
+        }
 
     }
 }
