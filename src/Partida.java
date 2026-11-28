@@ -124,7 +124,7 @@ public class Partida {
             else if(manosVacias()){
                 this.vidas = 3;
                 this.nivel ++;
-                if (this.nivel == 11) {
+                if (this.nivel == 2) {
                     this.terminada = true;
                     enviar_a_todos("VICTORIA");
                     enviar_a_todos("FIN");

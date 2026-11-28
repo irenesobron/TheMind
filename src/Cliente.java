@@ -70,8 +70,6 @@ public class Cliente {
                     System.out.println("No tiene esa carta en su mano");
                 }
             }
-
-
         }
         catch(IOException e)
         {

@@ -16,15 +16,20 @@ public class Servidor {
             {
                 num_partida++;
                 Partida p = new Partida(num_partida);
+                int asignados = 0;
 
-                Socket s1 = server.accept();
-                pool.execute(new AtenderPeticion(s1, p, "J1"));
-                Socket s2 = server.accept();
-                pool.execute(new AtenderPeticion(s2, p, "J2"));
-                Socket s3 = server.accept();
-                pool.execute(new AtenderPeticion(s3, p, "J3"));
-                Socket s4 = server.accept();
-                pool.execute(new AtenderPeticion(s4, p, "J4"));
+                while(asignados < 4)
+                {
+                    Socket s = server.accept();
+                    if (p.getTerminada()) {
+                        num_partida++;
+                        p = new Partida(num_partida);
+                        asignados = 0;
+                    }
+
+                    asignados++;
+                    pool.execute(new AtenderPeticion(s, p, "J"+asignados));
+                }
             }
         }
         catch(IOException e){
