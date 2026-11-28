@@ -1,6 +1,7 @@
 package src;
 
 import java.io.DataOutputStream;
+import java.io.IOException;
 import java.util.*;
 
 public class Partida {
@@ -9,27 +10,41 @@ public class Partida {
     private int nivel;
     private int vidas;
     private List<Integer> baraja;
-    private List<Jugador> outs;
+    private List<Jugador> jugadores;
 
     public Partida(int id){
         this.id=id;
         this.baraja = new ArrayList<>();
-        for(int i = 0; i<=100; i++)
+        for(int i = 1; i<=100; i++)
         {
             this.baraja.add(i);
         }
         manos = new ArrayList<>();
-        this.outs = new ArrayList<>();
+        for(int i = 0; i< 4; i++)
+        {
+            this.manos.add(new ArrayList<>());
+        }
+        this.jugadores = new ArrayList<>();
     }
 
-    public void comenzarPartida(){
-        while(this.vidas != 0)
-        {
-            jugarNivel();
+    public void aniadirJugador(Jugador j) throws IOException {
+        this.jugadores.add(j);
+        if(this.jugadores.size()==4){
+            for(Jugador jug: this.jugadores){
+                jug.getOut().writeBytes("COMIENZA LA PARTIDA \n");
+                jug.getOut().flush();
+            }
+            this.comenzarPartida();
         }
     }
 
-    public void jugarNivel(){
+    public void comenzarPartida() throws IOException {
+        this.nivel = 1;
+        this.jugarNivel();
+    }
+
+    public void jugarNivel() throws IOException {
+        this.vidas = 3;
         Collections.shuffle(this.baraja);
         int j = 0;
         for(int i = 0; i < 4; i++){
@@ -37,7 +52,16 @@ public class Partida {
                 this.manos.get(i).add(this.baraja.get(j));
                 j++;
             }
+            Collections.sort(this.manos.get(i));
+        }
+        for(Jugador jug: this.jugadores){
+            jug.getOut().writeBytes("NIVEL " + this.nivel + " VIDAS " + this.vidas+ "\n");
+            jug.getOut().flush();
+            jug.getOut().writeBytes("MANO " + this.manos.get(Integer.valueOf(jug.getId().split("")[1])-1).toString() + "\n");
+            jug.getOut().flush();
         }
 
     }
+
+
 }

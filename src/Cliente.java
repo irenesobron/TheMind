@@ -15,7 +15,7 @@ public class Cliente {
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());
             Writer w = new OutputStreamWriter(out);)
         {
-            Scanner sc = new Scanner(in);
+            Scanner sc = new Scanner(System.in);
 
             //Bienvenida al juego
             System.out.println(in.readLine());
@@ -23,9 +23,22 @@ public class Cliente {
 
             //Enviar el nombre del jugador
             System.out.print("Introduce tu nombre: ");
-            out.writeBytes(sc.nextLine());
 
-            //
+            out.writeBytes(sc.nextLine() + "\n");
+            out.flush();
+
+            //Bucle de partida
+            String linea = in.readLine();
+            System.out.println(linea);
+            linea = in.readLine();
+            System.out.println(linea);
+            linea = in.readLine();
+            System.out.println(linea);
+            /*while(linea == null || ! linea.equals("FIN")){
+                if(linea != null){System.out.println(linea);}
+                linea = in.readLine();
+            }*/
+
         }
         catch(IOException e)
         {

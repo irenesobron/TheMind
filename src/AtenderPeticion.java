@@ -26,10 +26,11 @@ public class AtenderPeticion implements Runnable {
             out.flush();
 
             String nombre = in.readLine();
+
             this.jugador = new Jugador(this.id_jugador, nombre, out);
 
-
-
+            this.partida.aniadirJugador(this.jugador);
+            while(true){}
 
         }
         catch(IOException e){
