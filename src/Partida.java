@@ -4,7 +4,7 @@ import java.io.IOException;
 import java.util.*;
 
 public class Partida {
-    public int id;
+    private int id;
     private List<List<Integer>> manos;
     private int nivel;
     private int vidas;
@@ -29,10 +29,15 @@ public class Partida {
     }
 
     public synchronized void aniadirJugador(Jugador j) throws IOException {
-        this.jugadores.add(j);
-        if(this.jugadores.size()==4){
-            enviar_a_todos("COMIENZA LA PARTIDA");
-            this.comenzarPartida();
+        if(! terminada) {
+            this.jugadores.add(j);
+            if (this.jugadores.size() == 4) {
+                enviar_a_todos("COMIENZA LA PARTIDA");
+                this.comenzarPartida();
+            }
+        }
+        else{
+            enviar("FIN", j);
         }
     }
 
@@ -47,6 +52,7 @@ public class Partida {
         Collections.shuffle(this.baraja);
         int j = 0;
         for (int i = 0; i < 4; i++) {
+            this.manos.get(i).clear();
             for (int x = 0; x < this.nivel; x++) {
                 this.manos.get(i).add(this.baraja.get(j));
                 j++;
@@ -59,19 +65,24 @@ public class Partida {
         }
     }
 
-    private void enviar(String msg, Jugador j) throws IOException {
-        j.getOut().writeBytes(msg + "\n");
-        j.getOut().flush();
+    private void enviar(String msg, Jugador j) {
+        try {
+            j.getOut().writeBytes(msg + "\n");
+            j.getOut().flush();
+        }
+        catch(IOException e){
+            e.printStackTrace();
+        }
     }
 
-    private void enviar_a_todos(String msg) throws IOException{
+    private void enviar_a_todos(String msg){
         for(Jugador j: this.jugadores){
             enviar(msg, j);
         }
     }
 
     //Es necesario que el jugador contenga esa carta. Esto se comprueba en el cliente y asi nos evitamos llamadas con el servidor
-    public synchronized void JugarCarta(Jugador j, int carta) throws IOException {
+    public synchronized void jugarCarta(Jugador j, int carta) throws IOException {
         boolean error = false;
         if(! this.terminada)
         {
@@ -115,7 +126,7 @@ public class Partida {
                 this.nivel ++;
                 if (this.nivel == 11) {
                     this.terminada = true;
-                    enviar_a_todos("OS HABEIS PASADO EL JUEGO");
+                    enviar_a_todos("VICTORIA");
                     enviar_a_todos("FIN");
                 }
                 else{
@@ -132,6 +143,18 @@ public class Partida {
             }
         }
         return true;
+    }
+
+    public synchronized void clienteCaido(Jugador j) {
+        if(!this.terminada) {
+            this.jugadores.remove(j);
+            enviar_a_todos("FIN");
+            this.terminada = true;
+        }
+    }
+
+    public boolean getTerminada(){
+        return this.terminada;
     }
 
 }

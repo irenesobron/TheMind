@@ -15,6 +15,7 @@ public class Cliente {
         {
             Scanner sc = new Scanner(System.in);
             List<String> mano = new ArrayList<>();
+            boolean terminada = false;
 
             //Bienvenida al juego
             System.out.println(in.readLine());
@@ -38,16 +39,22 @@ public class Cliente {
                             if(linea.split(" ")[0].equals("MANO")){
                                 linea = linea.replace("[", "");
                                 linea =  linea.replace("]", "");
+                                linea =  linea.replace(",", "");
+                                mano.clear();
                                 for(int i = 1; i < linea.split(" ").length; i++){
                                     mano.add(linea.split(" ")[i]);
                                 }
                             }
                             linea = in.readLine();
                         }
+                        System.out.println(linea);
+                        out.writeBytes("DESCONECTAR"+"\n");
                     }
                     catch(IOException e){
                         e.printStackTrace();
+
                     }
+                    System.exit(0);
                 }
             };
             leer.setDaemon(true); // Para que cuando termine el main termine este
@@ -56,14 +63,14 @@ public class Cliente {
                 //Escribir lo que hay en el teclado
             while(sc.hasNextLine()){
                 String linea = sc.nextLine();
-                if(mano.contains(linea)){
+                if (mano.contains(linea)) {
                     out.writeBytes(linea + "\n");
                     out.flush();
-                }
-                else{
+                } else {
                     System.out.println("No tiene esa carta en su mano");
                 }
             }
+
 
         }
         catch(IOException e)
