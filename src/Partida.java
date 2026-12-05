@@ -3,6 +3,7 @@ package src;
 import java.io.IOException;
 import java.util.*;
 
+
 public class Partida {
     private int id;
     private List<List<Integer>> manos;
@@ -11,9 +12,13 @@ public class Partida {
     private List<Integer> baraja;
     private List<Jugador> jugadores;
     private boolean terminada;
+    private String resultado;
+    private Date fecha_inicio;
+    private Date fecha_fin;
 
-    public Partida(int id){
-        this.id=id;
+    public Partida(int id, Date fecha_inicio) {
+        this.id = id;
+        this.fecha_inicio = fecha_inicio;
         this.baraja = new ArrayList<>();
         for(int i = 1; i<=100; i++)
         {
@@ -26,6 +31,34 @@ public class Partida {
         }
         this.jugadores = new ArrayList<>();
         this.terminada = false;
+    }
+
+    public int getId(){
+        return this.id;
+    }
+
+    public int getNivel(){
+        return this.nivel;
+    }
+
+    public int getVidas(){
+        return this.vidas;
+    }
+
+    public String getResultado(){
+        return this.resultado;
+    }
+
+    public List<Jugador> getJugadores(){
+        return this.jugadores;
+    }
+
+    public Date getFecha_inicio(){
+        return this.fecha_inicio;
+    }
+
+    public Date getFecha_fin(){
+        return this.fecha_fin;
     }
 
     public synchronized void aniadirJugador(Jugador j) throws IOException {
@@ -113,23 +146,31 @@ public class Partida {
                 enviar_a_todos("ERROR_JUEGO");
                 this.vidas -= 1;
                 if(this.vidas == 0){
+                    this.fecha_fin = new Date(System.currentTimeMillis());
                     this.terminada = true;
+                    this.resultado = "GAMEOVER";
+
                     enviar_a_todos("GAMEOVER");
                     enviar_a_todos("FIN");
+                    HistorialXML.guardarPartida(this);
                 }
                 else{
                     jugarNivel();
                 }
             }
             else if(manosVacias()){
-                this.vidas = 3;
                 this.nivel ++;
-                if (this.nivel == 2) {
+                if (this.nivel == 11) {
+                    this.nivel --;
+                    this.fecha_fin = new Date(System.currentTimeMillis());
                     this.terminada = true;
+                    this.resultado = "VICTORIA";
                     enviar_a_todos("VICTORIA");
                     enviar_a_todos("FIN");
+                    HistorialXML.guardarPartida(this);
                 }
                 else{
+                    this.vidas = 3;
                     jugarNivel();
                 }
             }
@@ -148,6 +189,7 @@ public class Partida {
     public synchronized void clienteCaido(Jugador j) {
         if(!this.terminada) {
             this.jugadores.remove(j);
+            if(j!= null){enviar_a_todos(j.getNombre() + " ha abandonado la partida");}
             enviar_a_todos("FIN");
             this.terminada = true;
         }
@@ -156,5 +198,4 @@ public class Partida {
     public boolean getTerminada(){
         return this.terminada;
     }
-
 }

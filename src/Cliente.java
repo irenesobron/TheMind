@@ -15,7 +15,6 @@ public class Cliente {
         {
             Scanner sc = new Scanner(System.in);
             List<String> mano = new ArrayList<>();
-            boolean terminada = false;
 
             //Bienvenida al juego
             System.out.println(in.readLine());
@@ -57,7 +56,7 @@ public class Cliente {
                     System.exit(0);
                 }
             };
-            leer.setDaemon(true); // Para que cuando termine el main termine este
+            leer.setDaemon(true); // Para que cuando termine el main termine este hilo
             leer.start();
 
                 //Escribir lo que hay en el teclado

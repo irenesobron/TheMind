@@ -3,6 +3,7 @@ package src;
 import java.io.*;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.util.Date;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -15,7 +16,7 @@ public class Servidor {
             while(true)
             {
                 num_partida++;
-                Partida p = new Partida(num_partida);
+                Partida p = new Partida(num_partida, new Date(System.currentTimeMillis()));
                 int asignados = 0;
 
                 while(asignados < 4)
@@ -23,7 +24,7 @@ public class Servidor {
                     Socket s = server.accept();
                     if (p.getTerminada()) {
                         num_partida++;
-                        p = new Partida(num_partida);
+                        p = new Partida(num_partida, new Date(System.currentTimeMillis()));
                         asignados = 0;
                     }
 

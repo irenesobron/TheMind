@@ -25,7 +25,7 @@ public class AtenderPeticion implements Runnable {
             out.flush();
 
             String nombre = in.readLine();
-            if (nombre == null) return;
+
             this.jugador = new Jugador(this.id_jugador, nombre, out);
             this.partida.aniadirJugador(jugador);
 
