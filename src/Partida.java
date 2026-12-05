@@ -17,6 +17,7 @@ public class Partida {
     private Date fecha_inicio;
     private Date fecha_fin;
 
+    // Prepara la baraja, las 4 manos y la lista de jugadores
     public Partida(int id, Date fecha_inicio) {
         this.id = id;
         this.fecha_inicio = fecha_inicio;
@@ -34,6 +35,7 @@ public class Partida {
         this.terminada = false;
     }
 
+    // Getters: id, nivel, vidas, resultado, jugadores y fechas.
     public int getId(){
         return this.id;
     }
@@ -62,6 +64,7 @@ public class Partida {
         return this.fecha_fin;
     }
 
+    // Añade un jugador y empieza la partida al llegar a 4
     public synchronized void aniadirJugador(Jugador j) throws IOException {
         if(! terminada) {
             this.jugadores.add(j);
@@ -75,12 +78,13 @@ public class Partida {
         }
     }
 
+    // Inicia en nivel 1 con 3 vidas
     public void comenzarPartida() throws IOException {
         this.nivel = 1;
         this.vidas = 3;
         this.jugarNivel();
     }
-
+    // Baraja, reparte las cartas del nivel y las envía a cada jugador
     public void jugarNivel() throws IOException {
 
         Collections.shuffle(this.baraja);
@@ -99,6 +103,7 @@ public class Partida {
         }
     }
 
+    // Envía un mensaje a un solo jugador
     private void enviar(String msg, Jugador j) {
         try {
             j.getOut().writeBytes(msg + "\n");
@@ -109,13 +114,14 @@ public class Partida {
         }
     }
 
+    // Envía un mensaje a todos los jugadores
     private void enviar_a_todos(String msg){
         for(Jugador j: this.jugadores){
             enviar(msg, j);
         }
     }
 
-    //Es necesario que el jugador contenga esa carta. Esto se comprueba en el cliente y asi nos evitamos llamadas con el servidor
+    // Procesa una carta jugada, pasa de nivel o termina la partida
     public synchronized void jugarCarta(Jugador j, int carta) throws IOException {
         boolean error = false;
         if(! this.terminada)
@@ -187,6 +193,7 @@ public class Partida {
         return true;
     }
 
+    // Termina la partida cuando un cliente se desconecta
     public synchronized void clienteCaido(Jugador j) {
         if(!this.terminada) {
             this.jugadores.remove(j);

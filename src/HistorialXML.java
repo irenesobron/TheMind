@@ -16,6 +16,7 @@ public class HistorialXML {
     private static File Fichero = new File("historial.xml");
     private static final Object cerrar = new Object();
 
+    // Añade la partida (jugadores, resultado, nivel y vidas) a historial.xml.
     public static void guardarPartida(Partida p) {
         synchronized (cerrar) {
             try {

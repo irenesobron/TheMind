@@ -9,6 +9,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 public class Servidor {
+    // Acepta clientes y los agrupa de 4 en 4 en partidas, cada uno en su hilo
     public static void main(String [] args){
         int num_partida = 0;
         ExecutorService pool = Executors.newCachedThreadPool();

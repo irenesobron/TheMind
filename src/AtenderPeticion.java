@@ -18,6 +18,7 @@ public class AtenderPeticion implements Runnable {
         this.id_jugador = id_jugador;
     }
 
+    // Atiende a un cliente: saluda, recibe su nombre y procesa las cartas que juega.
     public void run() {
         try (DataInputStream in = new DataInputStream(this.socket.getInputStream());
              DataOutputStream out = new DataOutputStream(this.socket.getOutputStream())) {

@@ -8,8 +8,8 @@ import java.util.List;
 import java.util.Scanner;
 
 public class Cliente {
+    // Conecta con el servidor, lanza el hilo lector y envía por teclado las cartas jugadas.
     public static void main(String [] args){
-
         try(Socket socket = new Socket("localhost", 6666);
             DataInputStream in = new DataInputStream(socket.getInputStream());
             DataOutputStream out = new DataOutputStream(socket.getOutputStream());)

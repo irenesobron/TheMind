@@ -75,6 +75,7 @@ public class ClienteGUI extends JFrame {
         lector.start();
     }
 
+    // Muestra la línea en el log y actualiza el estado o la mano según su tip
     private void procesar(String linea) {
         SwingUtilities.invokeLater(() -> {
             log.append(linea + "\n");
@@ -107,6 +108,7 @@ public class ClienteGUI extends JFrame {
         panelMano.repaint();
     }
 
+    // Envía la carta al servidor y quita su botón
     private void jugar(String carta, JButton boton) {
         try {
             out.writeBytes(carta + "\n");
@@ -119,6 +121,7 @@ public class ClienteGUI extends JFrame {
         }
     }
 
+    // Deja la ventana en "Partida terminada" y se desconecta
     private void terminar() {
         log.append("Partida terminada.\n");
         lblEstado.setText("Partida terminada");
@@ -141,7 +144,7 @@ public class ClienteGUI extends JFrame {
             e.printStackTrace();
         }
     }
-
+    // Pide el nombre y abre la ventana
     public static void main(String[] args) {
         String nombre = JOptionPane.showInputDialog(null, "Introduce tu nombre:");
         if (nombre == null || nombre.trim().isEmpty()) return;
