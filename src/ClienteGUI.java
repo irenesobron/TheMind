@@ -18,6 +18,7 @@ public class ClienteGUI extends JFrame {
     private Socket socket;
     private DataInputStream in;
     private DataOutputStream out;
+    private boolean desconectado = false;
 
     public ClienteGUI(String nombre) {
         super("The Mind - " + nombre);
@@ -29,8 +30,7 @@ public class ClienteGUI extends JFrame {
         add(new JScrollPane(log), BorderLayout.CENTER);
         add(panelMano, BorderLayout.SOUTH);
         pack();
-        setLocationRelativeTo(null);
-        setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
+
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent e) {
@@ -39,34 +39,39 @@ public class ClienteGUI extends JFrame {
                 System.exit(0);
             }
         });
-        setVisible(true);
+        this.setVisible(true);
 
         try {
             socket = new Socket("localhost", 6666);
             in = new DataInputStream(socket.getInputStream());
             out = new DataOutputStream(socket.getOutputStream());
-            out.writeBytes(nombre + "\n");     // el servidor lo lee tras la bienvenida
+            out.writeBytes(nombre + "\n");
             out.flush();
         } catch (IOException e) {
             lblEstado.setText("No se pudo conectar con el servidor");
             return;
         }
 
-        Thread lector = new Thread(this::leer);
+        Thread lector = new Thread(){
+            public void run(){
+                try {
+                    String linea = in.readLine();
+                    while (linea != null && !linea.equals("FIN"))
+                    {
+                        procesar(linea);
+                        linea = in.readLine();
+                    }
+
+                }
+                catch(IOException e){
+                    e.printStackTrace();
+
+                }
+                SwingUtilities.invokeLater(() -> terminar());
+            }
+        };
         lector.setDaemon(true);
         lector.start();
-    }
-
-    private void leer() {
-        try {
-            String linea;
-            while ((linea = in.readLine()) != null && !linea.equals("FIN")) {
-                procesar(linea);
-            }
-        } catch (IOException e) {
-            // conexion cerrada
-        }
-        SwingUtilities.invokeLater(this::terminar);
     }
 
     private void procesar(String linea) {
@@ -86,13 +91,16 @@ public class ClienteGUI extends JFrame {
 
     private void actualizarMano(String linea) {
         panelMano.removeAll();
-        String cartas = linea.replace("MANO", "").replace("[", "").replace("]", "").trim();
-        if (!cartas.isEmpty()) {
-            for (String c : cartas.split(",\\s*")) {
-                JButton boton = new JButton(c);
-                boton.addActionListener(e -> jugar(c, boton));
-                panelMano.add(boton);
-            }
+        linea = linea.replace("[", "");
+        linea =  linea.replace("]", "");
+        linea =  linea.replace(",", "");
+
+        String[] partes = linea.split(" ");
+        for (int i = 1; i < partes.length; i++) {
+            String c = partes[i];
+            JButton boton = new JButton(c);
+            boton.addActionListener(e -> jugar(c, boton));
+            panelMano.add(boton);
         }
         panelMano.revalidate();
         panelMano.repaint();
@@ -120,6 +128,8 @@ public class ClienteGUI extends JFrame {
     }
 
     private void desconectar() {
+        if (desconectado) return;
+        desconectado = true;
         try {
             if (out != null) {
                 out.writeBytes("DESCONECTAR\n");
@@ -127,14 +137,13 @@ public class ClienteGUI extends JFrame {
             }
             if (socket != null) socket.close();
         } catch (IOException e) {
-            // conexion cerrada
+            e.printStackTrace();
         }
     }
 
     public static void main(String[] args) {
         String nombre = JOptionPane.showInputDialog(null, "Introduce tu nombre:");
         if (nombre == null || nombre.trim().isEmpty()) return;
-        final String n = nombre.trim();
-        SwingUtilities.invokeLater(() -> new ClienteGUI(n));
+        SwingUtilities.invokeLater(() -> new ClienteGUI(nombre));
     }
 }
